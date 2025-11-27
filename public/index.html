@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Проверка сайта по תיקון 13</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 16px 40px;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lang-btn.lang-active {
+      border-color: #2563eb;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1 1 260px;
+      padding: 8px 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      min-width: 0;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .status {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #555;
+      min-height: 18px;
+    }
+
+    .results {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .status-pass {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .status-pass .status-badge {
+      background: #bbf7d0;
+      color: #166534;
+    }
+
+    .status-warn {
+      border-color: #fed7aa;
+      background: #fffbeb;
+    }
+
+    .status-warn .status-badge {
+      background: #fed7aa;
+      color: #92400e;
+    }
+
+    .status-fail {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .status-fail .status-badge {
+      background: #fecaca;
+      color: #991b1b;
+    }
+
+    .status-info {
+      border-color: #e5e7eb;
+      background: #f9fafb;
+    }
+
+    .status-info .status-badge {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .card-id {
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .card-message {
+      font-weight: 500;
+    }
+
+    .card-details {
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: #4b5563;
+    }
+
+    .hint {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.06);
+      border: 1px dashed rgba(37, 99, 235, 0.35);
+      font-size: 13px;
+      color: #1f2933;
+    }
+
+    .hint-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    details {
+      margin-top: 24px;
+      font-size: 13px;
+    }
+
+    summary {
+      cursor: pointer;
+      user-select: none;
+      color: #374151;
+    }
+
+    pre.raw {
+      margin-top: 8px;
+      padding: 10px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      max-height: 320px;
+      overflow: auto;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 data-i18n="title">Аудит сайта по требованиям приватности и потребительского закона</h1>
+    <div class="lang-switch">
+      <button type="button" class="lang-btn lang-active" data-lang="ru">RU</button>
+      <button type="button" class="lang-btn" data-lang="he">HE</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="form">
+      <label for="url" data-i18n="urlLabel">Адрес сайта (URL):</label>
+      <div class="input-row">
+        <input
+          type="text"
+          id="url"
+          placeholder="https://example.com"
+        />
+        <button id="runBtn" type="button" data-i18n="checkButton">Проверить сайт</button>
+      </div>
+      <div class="status" id="status" data-i18n="statusIdle">
+        Введите адрес сайта и нажмите «Проверить».
+      </div>
+    </div>
+
+    <section class="results" id="results"></section>
+
+    <details>
+      <summary data-i18n="rawTitle">Показать сырой вывод (для технарей)</summary>
+      <pre class="raw" id="rawOutput"></pre>
+    </details>
+  </main>
+
+  <script>
+    // --- локализация UI и подсказок ---
+
+    const translations = {
+      ru: {
+        title: "Аудит сайта по требованиям приватности и потребительского закона",
+        urlLabel: "Адрес сайта (URL):",
+        checkButton: "Проверить сайт",
+        statusIdle: "Введите адрес сайта и нажмите «Проверить».",
+        statusLoading: "Проверяем сайт…",
+        statusDone: "Готово. Ниже — результаты проверки.",
+        statusError: "Произошла ошибка при проверке сайта.",
+        rawTitle: "Показать сырой вывод (для технарей)",
+        noResults: "Результатов проверки нет.",
+        statusLabels: {
+          PASS: "ОК",
+          WARN: "Предупреждение",
+          FAIL: "Проблема",
+          INFO: "Информация",
+        },
+        hints: {
+          https: {
+            title: "Что нужно сделать",
+            text: "Сайт должен открываться по HTTPS (с замочком в адресной строке). Попросите разработчика настроить SSL-сертификат и принудительный редирект с http на https, чтобы соответствовать базовым требованиям по защите данных."
+          },
+          privacy_policy: {
+            title: "Что нужно сделать",
+            text: "Добавьте отдельную страницу «Политика конфиденциальности / מדיניות פרטיות» с описанием: какие данные вы собираете, для каких целей, кому передаёте, как долго храните и какие права есть у пользователя (доступ, исправление, удаление и т.д.), а также контакт для запросов по приватности."
+          },
+          terms: {
+            title: "Что нужно сделать",
+            text: "Рекомендуется отдельная страница «Условия использования / תקנון» с правилами покупок, оплаты, доставки, гарантии, ответственности и использования сайта. Ссылка на эту страницу обычно размещается в футере."
+          },
+          cancelation: {
+            title: "Что нужно сделать",
+            text: "Закон о защите прав потребителей в Израиле требует явной и доступной опции «Отмена сделки / ביטול עסקה» для дистанционных сделок. Добавьте ссылку в футер/меню и сделайте простую форму или страницу с инструкцией по отмене."
+          },
+          accessibility: {
+            title: "Что нужно сделать",
+            text: "Для большинства коммерческих сайтов требуется доступность по стандарту IS 5568 (WCAG 2.0 AA). Добавьте страницу «Заявление о доступности / הצהרת נגישות», опишите текущий статус адаптации и контакт для сообщений о проблемах доступности."
+          },
+          cookies: {
+            title: "Что нужно сделать",
+            text: "Рекомендуется добавить баннер cookies с объяснением, какие файлы cookies используются и для чего, дать ссылку на политику и возможность отказаться от не обязательных (аналитика/маркетинг). Это помогает соответствовать требованиям по прозрачности и согласию."
+          },
+          forms_consents: {
+            title: "Что нужно сделать",
+            text: "Если вы собираете e-mail/телефон через формы и используете их для маркетинга, добавьте отдельный чекбокс с текстом согласия на рекламную рассылку (opt-in) и храните факт согласия. Это требуется законом о спаме (חוק הספאם)."
+          }
+        }
+      },
+      he: {
+        title: "בדיקת אתר לפי תיקון 13 וחוק הגנת הצרכן",
+        urlLabel: "כתובת האתר (URL):",
+        checkButton: "בדיקת האתר",
+        statusIdle: "הקלידו כתובת אתר ולחצו על \"בדיקת האתר\".",
+        statusLoading: "מבצעים בדיקה…",
+        statusDone: "הבדיקה הסתיימה. התוצאות מופיעות למטה.",
+        statusError: "אירעה שגיאה במהלך הבדיקה.",
+        rawTitle: "הצגת פלט גולמי (למפתחים)",
+        noResults: "אין תוצאות להצגה.",
+        statusLabels: {
+          PASS: "תקין",
+          WARN: "אזהרה",
+          FAIL: "בעיה",
+          INFO: "מידע",
+        },
+        hints: {
+          https: {
+            title: "מה כדאי לעשות",
+            text: "האתר צריך להיפתח ב-HTTPS (מנעול בשורת הכתובת). בקשו מהמפתח להגדיר תעודת SSL והפניה מ-http ל-https, כדי לעמוד בדרישות הבסיסיות לאבטחת מידע."
+          },
+          privacy_policy: {
+            title: "מה כדאי לעשות",
+            text: "מומלץ להוסיף עמוד נפרד 'מדיניות פרטיות' עם פירוט: איזה מידע נאסף, לאיזו מטרה, למי הוא מועבר, כמה זמן שומרים אותו ומהם זכויות המשתמש (עיון, תיקון, מחיקה וכד'), כולל איש קשר לפניות בנושא פרטיות."
+          },
+          terms: {
+            title: "מה כדאי לעשות",
+            text: "מומלץ עמוד 'תקנון / תנאי שימוש' עם פירוט תנאי הקנייה, תשלום, משלוח, אחריות ומגבלות אחריות. קישור לעמוד זה מקובל לשים בפוטר."
+          },
+          cancelation: {
+            title: "מה כדאי לעשות",
+            text: "חוק הגנת הצרכן מחייב מתן אפשרות ברורה ונגישה לביטול עסקת מכר מרחוק. מומלץ להוסיף קישור 'ביטול עסקה' בפוטר/תפריט ועמוד/טופס ייעודי עם הסבר על אופן הביטול."
+          },
+          accessibility: {
+            title: "מה כדאי לעשות",
+            text: "לרוב האתרים המסחריים יש חובה לעמוד בתקן נגישות IS 5568 (WCAG 2.0 AA). מומלץ להוסיף עמוד 'הצהרת נגישות', להסביר מה הונגש באתר ולתת פרטי קשר לדיווח על בעיות נגישות."
+          },
+          cookies: {
+            title: "מה כדאי לעשות",
+            text: "מומלץ להוסיף באנר cookies עם הסבר איזה cookies קיימים ובאיזו מטרה, קישור למדיניות cookies ואפשרות בחירה לגבי cookies שאינם הכרחיים (אנליטיים/שיווקיים)."
+          },
+          forms_consents: {
+            title: "מה כדאי לעשות",
+            text: "אם אתם משתמשים בכתובות אימייל/טלפון מהטפסים לצורך שיווק, חשוב להוסיף צ'קבוקס הסכמה מפורש לדיוור פרסומי (opt-in) ולשמור תיעוד של ההסכמה, בהתאם לחוק הספאם."
+          }
+        }
+      }
+    };
+
+    let currentLang = "ru";
+    let lastResults = [];
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+
+      // переключаем активную кнопку
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("lang-active", btn.dataset.lang === lang);
+      });
+
+      // перевод статических надписей
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) {
+          el.textContent = t[key];
+        }
+      });
+
+      // перерисовать результаты, если они есть
+      renderResults();
+    }
+
+    // --- парсинг вывода audit.js ---
+
+    function parseAuditOutput(text) {
+      if (!text) return [];
+      // делим по строкам с дефисами
+      const blocks = text.split(/-+\n/).map(b => b.trim()).filter(Boolean);
+      const results = [];
+
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        if (!lines.length) continue;
+        const first = lines[0];
+        const match = first.match(/^(.+?) \[(\w+)\] ([^:]+): (.+)$/);
+        if (!match) continue;
+
+        const [, icon, status, id, message] = match;
+        const details = lines.slice(1).join("\n").trim();
+
+        results.push({ icon, status, id, message, details });
+      }
+
+      return results;
+    }
+
+    // --- рендер карточек ---
+
+    function renderResults() {
+      const container = document.getElementById("results");
+      container.innerHTML = "";
+
+      const t = translations[currentLang];
+
+      if (!lastResults || lastResults.length === 0) {
+        const empty = document.createElement("div");
+        empty.textContent = t.noResults;
+        empty.style.fontSize = "13px";
+        empty.style.color = "#6b7280";
+        container.appendChild(empty);
+        return;
+      }
+
+      lastResults.forEach(item => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+
+        const statusClass =
+          item.status === "PASS"
+            ? "status-pass"
+            : item.status === "WARN"
+            ? "status-warn"
+            : item.status === "FAIL"
+            ? "status-fail"
+            : "status-info";
+
+        card.classList.add(statusClass);
+
+        const header = document.createElement("div");
+        header.classList.add("card-header");
+
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = item.icon || "";
+        iconSpan.style.fontSize = "18px";
+
+        const badge = document.createElement("span");
+        badge.classList.add("status-badge");
+        badge.textContent = t.statusLabels[item.status] || item.status;
+
+        const idSpan = document.createElement("span");
+        idSpan.classList.add("card-id");
+        idSpan.textContent = item.id;
+
+        header.appendChild(iconSpan);
+        header.appendChild(badge);
+        header.appendChild(idSpan);
+
+        const msg = document.createElement("div");
+        msg.classList.add("card-message");
+        msg.textContent = item.message;
+
+        card.appendChild(header);
+        card.appendChild(msg);
+
+        if (item.details) {
+          const details = document.createElement("div");
+          details.classList.add("card-details");
+          details.textContent = item.details;
+          card.appendChild(details);
+        }
+
+        // Подсказка по конкретному правилу
+        const hintsByLang = t.hints || {};
+        const hint = hintsByLang[item.id];
+        if (hint && (item.status === "WARN" || item.status === "FAIL")) {
+          const hintBox = document.createElement("div");
+          hintBox.classList.add("hint");
+
+          const hintTitle = document.createElement("div");
+          hintTitle.classList.add("hint-title");
+          hintTitle.textContent = hint.title;
+
+          const hintText = document.createElement("div");
+          hintText.textContent = hint.text;
+
+          hintBox.appendChild(hintTitle);
+          hintBox.appendChild(hintText);
+          card.appendChild(hintBox);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    // --- логика кнопки "Проверить" ---
+
+    const runBtn = document.getElementById("runBtn");
+    const urlInput = document.getElementById("url");
+    const statusEl = document.getElementById("status");
+    const rawOutputEl = document.getElementById("rawOutput");
+
+    runBtn.addEventListener("click", () => {
+      const url = urlInput.value.trim();
+      const t = translations[currentLang];
+
+      if (!url) {
+        statusEl.textContent = t.statusIdle;
+        return;
+      }
+
+      statusEl.textContent = t.statusLoading;
+      runBtn.disabled = true;
+      rawOutputEl.textContent = "";
+      document.getElementById("results").innerHTML = "";
+
+      fetch(`/api/audit?url=${encodeURIComponent(url)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            statusEl.textContent = t.statusError;
+            rawOutputEl.textContent =
+              "Ошибка: " + data.error +
+              (data.stderr ? "\n\nSTDERR:\n" + data.stderr : "") +
+              (data.stdout ? "\n\nSTDOUT:\n" + data.stdout : "");
+            lastResults = [];
+            renderResults();
+          } else {
+            statusEl.textContent = t.statusDone;
+            rawOutputEl.textContent = data.output || "";
+            lastResults = parseAuditOutput(data.output || "");
+            renderResults();
+          }
+        })
+        .catch(err => {
+          statusEl.textContent = translations[currentLang].statusError;
+          rawOutputEl.textContent = String(err);
+          lastResults = [];
+          renderResults();
+        })
+        .finally(() => {
+          runBtn.disabled = false;
+        });
+    });
+
+    // запуск по Enter
+    urlInput.addEventListener("keyup", (e) => {
+      if (e.key === "Enter") {
+        runBtn.click();
+      }
+    });
+
+    // переключатель языков
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lang = btn.dataset.lang;
+        setLanguage(lang);
+      });
+    });
+
+    // язык по умолчанию
+    setLanguage("ru");
+  </script>
+</body>
+</html>
